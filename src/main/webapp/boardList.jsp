@@ -1,6 +1,8 @@
 <%@page import="com.LSM.board.BoardDto"%>
+<%@page import="com.LSM.member.MemberDto"%>
 <%@page import="java.util.ArrayList"%>
 <%@page import="java.util.List"%>
+<%@page import="java.sql.Date"%>
 <%@page import="java.sql.ResultSet"%>
 <%@page import="java.sql.Statement"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
@@ -27,7 +29,7 @@
 		String password = "12345";
 		
 		//SQL문 만들기
-		String sql = "SELECT * FROM board";
+		String sql = "SELECT * FROM board ORDER BY BNUM DESC"; //게시판은 최근글이 위로 올라와야 하기때문에 기본키 내림차순으로 설정
 		
 		Connection conn = null; //커넥션 인터페이스로 선언후 null로 초기값 선언, new로 객체 생성 불가하기 때문
 		Statement stmt = null; //SQL문을 관리(실행)해주는 객체를 선언해주는 인터페이스 Statement
@@ -83,7 +85,9 @@
 			e.printStackTrace();
 		}
 	}
-		
+	request.setAttribute("boardList", boardList);		
+	RequestDispatcher dispatcher = request.getRequestDispatcher("boardListOk.jsp");
+	dispatcher.forward(request, response);
 		
 		
 	%>
