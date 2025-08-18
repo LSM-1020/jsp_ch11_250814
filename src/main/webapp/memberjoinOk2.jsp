@@ -1,3 +1,4 @@
+<%@page import="java.sql.PreparedStatement"%>
 <%@page import="java.sql.Statement"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
@@ -27,19 +28,24 @@
 		String password = "12345";
 		
 		//SQL문 만들기
-		String sql = "INSERT INTO members(memberid, memberpw, membername, memberemail) VALUES('"+mid+"','"+mpw+"','"+mname+"','"+ memail +"')";
+		String sql = "INSERT INTO members(memberid, memberpw, membername, memberemail) VALUES(?,?,?,?)"; //?,?,?,? 객채 갯수만큼, repareStatement문은 ?로 사용
 		
 		Connection conn = null; //커넥션 인터페이스로 선언후 null로 초기값 선언, new로 객체 생성 불가하기 때문
-		Statement stmt = null; //SQL문을 관리(실행)해주는 객체를 선언해주는 인터페이스 Statement
+		//Statement stmt = null; //SQL문을 관리(실행)해주는 객체를 선언해주는 인터페이스 Statement
+		PreparedStatement pstmt = null;
 		
 	try {	
 		Class.forName(driverName); //MySQL 드라이버 클래스 불러오기
 		
 		conn = DriverManager.getConnection(url, username, password); //커넥션이 메모리에 생성(DB와 연결 커넥션 conn 생성)
-		stmt = conn.createStatement(); //stmt객체 생성
-
-		int sqlResult = stmt.executeUpdate(sql); //SQL문을 DB에서 실행-> 성공하면 1이 반환, 실패하면 다른값 반환
-		System.out.println("result:"+sqlResult);
+		//stmt = conn.createStatement(); //stmt객체 생성
+		pstmt = conn.prepareStatement(sql);
+		pstmt.setString(1, mid); // sql문의 index 선택,1부터시작
+		pstmt.setString(2, mpw);
+		pstmt.setString(3, mname);
+		pstmt.setString(4, memail);
+		int sqlResult = pstmt.executeUpdate(); //SQL문을 DB에서 실행-> 성공하면 1이 반환, 실패하면 다른값 반환, prepareStatment는 sq1위치 다르게
+		System.out.println("result:"+sqlResult); 
 		
 	} catch(Exception e) {
 		out.println("DB 에러 발생");
@@ -47,8 +53,8 @@
 		
 	} finally { //에러 발생 여부와 상관없이 connection닫기 실행
 		try {
-			if(stmt != null) { //stmt가 null이 아니면 닫기, 단 conn보다 먼저 실행되어야함
-				stmt.close();
+			if(pstmt != null) { //stmt가 null이 아니면 닫기, 단 conn보다 먼저 실행되어야함
+				pstmt.close();
 			}
 			if(conn != null) { //connection이 null이 아닐때만 닫기가 되야함
 				conn.close();

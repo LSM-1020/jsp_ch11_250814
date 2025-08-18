@@ -35,6 +35,7 @@
 		Statement stmt = null; //SQL문을 관리(실행)해주는 객체를 선언해주는 인터페이스 Statement
 		ResultSet rs = null; //select문 실행시 DB에서 반환해주는 레코드 결과를 받아주는 자료타입 rs 선언
 		List<BoardDto> boardList = new ArrayList<BoardDto>();
+		
 		//1명의 회원정보 Dto객체들이 여러개 저장될 리스트 선언 -> Dto가 저장될 memberList
 		
 	try {	
@@ -88,7 +89,6 @@
 	request.setAttribute("boardList", boardList);		
 	RequestDispatcher dispatcher = request.getRequestDispatcher("boardListOk.jsp");
 	dispatcher.forward(request, response);
-		
 		
 	%>
 </body>

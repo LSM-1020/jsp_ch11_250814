@@ -1,3 +1,4 @@
+<%@page import="java.sql.PreparedStatement"%>
 <%@page import="java.sql.ResultSet"%>
 <%@page import="java.sql.Statement"%>
 <%@ page language="java" contentType="text/html; charset=UTF-8"
@@ -27,19 +28,26 @@
 		String password = "12345";
 		
 		//SQL문 만들기
-		String sql = "SELECT * FROM members WHERE memberid = '"+ mid +"'";
+		//String sql = "SELECT * FROM members WHERE memberid = '"+ mid +"'";
+		String sql = "SELECT * FROM members WHERE memberid = ? ";
 		
 		Connection conn = null; //커넥션 인터페이스로 선언후 null로 초기값 선언, new로 객체 생성 불가하기 때문
-		Statement stmt = null; //SQL문을 관리(실행)해주는 객체를 선언해주는 인터페이스 Statement
+		//Statement stmt = null; //SQL문을 관리(실행)해주는 객체를 선언해주는 인터페이스 Statement
+		PreparedStatement pstmt = null;
 		ResultSet rs = null; //select문 실행시 DB에서 반환해주는 레코드 결과를 받아주는 자료타입 rs 선언
+		
+		
 		
 	try {	
 		Class.forName(driverName); //MySQL 드라이버 클래스 불러오기
 		
 		conn = DriverManager.getConnection(url, username, password); //커넥션이 메모리에 생성(DB와 연결 커넥션 conn 생성)
-		stmt = conn.createStatement(); //stmt객체 생성
+		//stmt = conn.createStatement(); //stmt객체 생성
+		pstmt = conn.prepareStatement(sql);
+		
+		pstmt.setString(1, mid);
 		//int sqlResult = stmt.executeUpdate(sql); //SQL문을 DB에서 실행-> 성공하면 1이 반환, 실패하면 다른값 반환
-		rs = stmt.executeQuery(sql); //update는 결과를 눈으로 볼필요는 없지만 select는 반환값을 보기위한거라 꼭 받아줘야함
+		rs = pstmt.executeQuery(); //update는 결과를 눈으로 볼필요는 없지만 select는 반환값을 보기위한거라 꼭 받아줘야함
 		//select문 실행 ->결과가 DB로부터 반환-> 그 결과(레코드(행))를 받아주는 ResultSet타입 객체로 받아야함
 		//String sid=null;
 		if(rs.next()) { //참이면 레코드가 1개이상 존재 ->아이디가 존재
@@ -72,8 +80,8 @@
 			if(rs != null) { //rs가 제일먼저 닫혀야함, 들어가는것과 역순으로 나가는순서
 				rs.close();
 			}
-			if(stmt != null) { //stmt가 null이 아니면 닫기, 단 conn보다 먼저 실행되어야함
-				stmt.close();
+			if(pstmt != null) { //stmt가 null이 아니면 닫기, 단 conn보다 먼저 실행되어야함
+				pstmt.close();
 			}
 			if(conn != null) { //connection이 null이 아닐때만 닫기가 되야함
 				conn.close();
